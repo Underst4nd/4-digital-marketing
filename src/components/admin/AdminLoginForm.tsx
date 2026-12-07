@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
 
@@ -121,6 +122,12 @@ export function AdminLoginForm({
           <span>{loading ? "Signing in..." : "Log In"}</span>
         </button>
       </form>
+      <Link
+        href="/admin/forgot-password"
+        className="mt-4 block text-center text-[13px] font-medium text-indigo-600 hover:text-indigo-700"
+      >
+        Forgot password?
+      </Link>
     </div>
   );
 }

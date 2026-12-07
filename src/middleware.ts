@@ -9,7 +9,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const isLoginPage = pathname === "/admin/login";
+  const isPublicAuthPage =
+    pathname === "/admin/login" ||
+    pathname === "/admin/forgot-password" ||
+    pathname === "/admin/reset-password";
   const config = getSupabaseConfig();
 
   // If Supabase is not configured yet, block /admin/* (redirect to /admin/login)
@@ -21,7 +24,7 @@ export async function middleware(request: NextRequest) {
         { status: 503 }
       );
     }
-    if (!isLoginPage) {
+    if (!isPublicAuthPage) {
       const url = request.nextUrl.clone();
       url.pathname = "/admin/login";
       url.searchParams.set("error", "unconfigured");
@@ -54,7 +57,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && !isLoginPage) {
+  if (!user && !isPublicAuthPage) {
     if (pathname.startsWith("/api/admin")) {
       return NextResponse.json(
         { error: "Unauthorized: session missing or expired." },

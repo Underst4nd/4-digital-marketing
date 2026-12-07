@@ -29,13 +29,17 @@ A production-quality personal developer portfolio and private Admin CMS built wi
 3. Apply Supabase SQL migrations in the Supabase SQL Editor (in order):
    1. `supabase/migrations/001_initial_schema.sql`
    2. `supabase/migrations/002_rls_policies.sql`
-   3. `supabase/seed.sql`
-   4. `supabase/migrations/003_contact_social_links.sql`
-   5. `supabase/migrations/004_social_platforms.sql`
+   3. `supabase/migrations/005_experience_categories.sql`
+   4. `supabase/seed.sql`
+   5. `supabase/migrations/003_contact_social_links.sql`
+   6. `supabase/migrations/004_social_platforms.sql`
+   7. `supabase/migrations/006_admin_users_select_grant.sql`
 
    For an existing project, run `003_contact_social_links.sql` after the earlier
    schema and seed scripts to add the Contact social links and update legacy defaults.
    Then run `004_social_platforms.sql` to enable the additional platform types.
+   Run `006_admin_users_select_grant.sql` so authenticated users can read their own
+   `admin_users` row under the existing RLS policy.
 
 4. Create each authorized Admin user in Supabase:
    - In **Authentication → Providers → Email**, disable public sign-ups (**Allow new users to sign up** = OFF).
@@ -46,7 +50,11 @@ A production-quality personal developer portfolio and private Admin CMS built wi
      VALUES ('YOUR_USER_UID', 'admin-email@example.com');
      ```
 
-5. Run locally:
+5. Configure **Authentication → URL Configuration** in Supabase:
+   - Set **Site URL** to the production site URL.
+   - Add the production site URL with `/**` and `http://localhost:3000/**` to **Redirect URLs** so confirmation and password reset links work in production and local development.
+
+6. Run locally:
    ```bash
    npm run dev
    ```
