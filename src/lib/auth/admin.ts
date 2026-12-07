@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
+type SupabaseServerClient = NonNullable<Awaited<ReturnType<typeof createClient>>>;
+
 export type AdminAuthResult =
   | { authorized: true; user: User }
   | {
@@ -10,7 +12,10 @@ export type AdminAuthResult =
       reason: "unconfigured" | "unauthenticated" | "forbidden";
     };
 
-export async function isAuthorizedAdminUser(user: User): Promise<boolean> {
+export async function isAuthorizedAdminUser(
+  user: User,
+  supabase: SupabaseServerClient
+): Promise<boolean> {
   const adminEmailEnv = process.env.ADMIN_EMAIL?.trim();
   if (adminEmailEnv) {
     const allowedEmails = adminEmailEnv
@@ -19,13 +24,9 @@ export async function isAuthorizedAdminUser(user: User): Promise<boolean> {
       .filter(Boolean);
     const userEmail = user.email?.toLowerCase() ?? "";
     if (allowedEmails.length > 0 && !allowedEmails.includes(userEmail)) {
+      console.warn("[admin-auth] Denied: user email is not in ADMIN_EMAIL.");
       return false;
     }
-  }
-
-  const supabase = await createClient();
-  if (!supabase) {
-    return false;
   }
 
   const { data, error } = await supabase
@@ -34,7 +35,16 @@ export async function isAuthorizedAdminUser(user: User): Promise<boolean> {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (error || !data) {
+  if (error) {
+    console.error("[admin-auth] admin_users lookup failed.", {
+      code: error.code,
+      message: error.message,
+    });
+    return false;
+  }
+
+  if (!data) {
+    console.warn("[admin-auth] Denied: no matching admin_users row.");
     return false;
   }
 
@@ -58,7 +68,7 @@ export async function getAuthorizedAdmin(): Promise<AdminAuthResult> {
     return { authorized: false, reason: "unauthenticated" };
   }
 
-  const allowed = await isAuthorizedAdminUser(user);
+  const allowed = await isAuthorizedAdminUser(user, supabase);
   if (!allowed) {
     return { authorized: false, reason: "forbidden" };
   }

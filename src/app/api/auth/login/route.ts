@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const allowed = await isAuthorizedAdminUser(data.user);
+  const allowed = await isAuthorizedAdminUser(data.user, supabase);
   if (!allowed) {
     await supabase.auth.signOut();
     return NextResponse.json(

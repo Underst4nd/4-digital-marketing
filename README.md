@@ -37,13 +37,13 @@ A production-quality personal developer portfolio and private Admin CMS built wi
    schema and seed scripts to add the Contact social links and update legacy defaults.
    Then run `004_social_platforms.sql` to enable the additional platform types.
 
-4. Create your single authorized Admin user in Supabase:
+4. Create each authorized Admin user in Supabase:
    - In **Authentication → Providers → Email**, disable public sign-ups (**Allow new users to sign up** = OFF).
-   - In **Authentication → Users**, create your admin user and copy its `User UID`.
-   - Run in SQL Editor:
+   - In **Authentication → Users**, create each admin user and copy each `User UID`.
+   - Run in SQL Editor for every account:
      ```sql
      INSERT INTO public.admin_users (user_id, email)
-     VALUES ('YOUR_USER_UID', 'your-admin-email@example.com');
+     VALUES ('YOUR_USER_UID', 'admin-email@example.com');
      ```
 
 5. Run locally:
