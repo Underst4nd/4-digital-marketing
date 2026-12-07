@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ExternalLink, Globe, X } from "lucide-react";
+import { ExternalLink, Globe, ImageIcon, X } from "lucide-react";
 import { PROJECT_CATEGORIES, PROJECTS_DATA } from "@/data/portfolio";
 import { handleTabListKeyDown } from "@/lib/ui/keyboard-nav";
 import type {
@@ -112,6 +112,29 @@ export function ProjectsSection({
                   </span>
                 ))}
               </div>
+
+              {project.imageUrl && (
+                <a
+                  href={project.imageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`View screenshot for ${project.title}`}
+                  className="group mt-4 block overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+                >
+                  <div className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={project.imageUrl}
+                      alt={`${project.title} screenshot`}
+                      className="h-36 w-full object-cover transition duration-200 group-hover:scale-[1.02]"
+                    />
+                    <span className="absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-md bg-slate-950/75 px-2.5 py-1.5 text-[11.5px] font-medium text-white shadow-sm">
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      View Screenshot
+                    </span>
+                  </div>
+                </a>
+              )}
             </div>
 
             <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
@@ -182,12 +205,19 @@ export function ProjectsSection({
             <div className="mt-4 space-y-4 text-[14px] text-slate-600">
               {selectedProject.imageUrl && (
                 <div className="overflow-hidden rounded-xl border border-slate-200">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={selectedProject.imageUrl}
-                    alt={selectedProject.title}
-                    className="h-48 w-full object-cover"
-                  />
+                  <a
+                    href={selectedProject.imageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open full screenshot for ${selectedProject.title}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={selectedProject.imageUrl}
+                      alt={selectedProject.title}
+                      className="h-48 w-full object-cover transition hover:brightness-95"
+                    />
+                  </a>
                 </div>
               )}
               <p>{selectedProject.description}</p>
