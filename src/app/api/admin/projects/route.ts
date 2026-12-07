@@ -57,6 +57,24 @@ export async function POST(request: Request) {
 
   const { tech_names, ...projectFields } = parsed.data;
 
+  const { data: category, error: categoryError } = await supabase
+    .from("project_categories")
+    .select("id")
+    .eq("id", projectFields.category_id)
+    .maybeSingle();
+  if (categoryError) {
+    return NextResponse.json(
+      { error: "Failed to validate the project category." },
+      { status: 500 }
+    );
+  }
+  if (!category) {
+    return NextResponse.json(
+      { error: "Valid project category is required." },
+      { status: 400 }
+    );
+  }
+
   const { data, error } = await supabase
     .from("projects")
     .insert(projectFields)

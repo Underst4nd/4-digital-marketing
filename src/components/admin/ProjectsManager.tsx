@@ -48,6 +48,7 @@ export function ProjectsManager() {
     saving,
     error,
     success,
+    setError,
     createItem,
     updateItem,
     deleteItem,
@@ -71,8 +72,13 @@ export function ProjectsManager() {
 
   const openEdit = (row: ProjectRow) => {
     setEditingId(row.id);
+    const categoryId = categories.some(
+      (category) => category.id === row.category_id
+    )
+      ? row.category_id
+      : categories[0]?.id ?? "";
     setForm({
-      category_id: row.category_id,
+      category_id: categoryId,
       title: row.title,
       subtitle: row.subtitle,
       description: row.description,
@@ -89,6 +95,15 @@ export function ProjectsManager() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.category_id) {
+      setError("Valid project category is required.");
+      return;
+    }
+    if (!categories.some((category) => category.id === form.category_id)) {
+      setError("The selected project category is no longer available.");
+      return;
+    }
+
     const payload = {
       category_id: form.category_id,
       title: form.title,
@@ -164,12 +179,20 @@ export function ProjectsManager() {
                 }
                 className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-[13.5px]"
               >
+                <option value="" disabled>
+                  Select project category
+                </option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>
                 ))}
               </select>
+              {!categoriesLoading && categories.length === 0 && (
+                <p className="mt-2 text-[12px] text-rose-600">
+                  Create a project category before adding a project.
+                </p>
+              )}
               <div className="mt-2">
                 <AdminCategoryManager
                   type="project"
@@ -317,6 +340,24 @@ export function ProjectsManager() {
             <p className="mb-2 text-[12px] font-medium text-slate-700">
               Project Image (Supabase Storage)
             </p>
+            {form.image_url && (
+              <div className="mb-3 flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={form.image_url}
+                  alt="Project preview"
+                  className="h-24 w-40 rounded-lg border border-slate-200 object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setForm((current) => ({ ...current, image_url: "" }))}
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-3 py-2 text-[12px] font-medium text-rose-600 hover:bg-rose-50"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Remove image
+                </button>
+              </div>
+            )}
             <StorageUploader
               folder="projects"
               accept="image/jpeg,image/png,image/webp"
@@ -328,7 +369,12 @@ export function ProjectsManager() {
 
           <button
             type="submit"
-            disabled={saving}
+            disabled={
+              saving ||
+              categoriesLoading ||
+              categories.length === 0 ||
+              !form.category_id
+            }
             className="rounded-lg bg-[#4338CA] px-5 py-2 text-[13.5px] font-medium text-white hover:bg-[#3730A3] disabled:opacity-60 cursor-pointer"
           >
             {saving ? "Saving..." : editingId ? "Update Project" : "Create Project"}
