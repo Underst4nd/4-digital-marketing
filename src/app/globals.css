@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), var(--font-battambang), "Khmer OS Battambang", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-playfair), var(--font-battambang), "Khmer OS Battambang", Georgia, "Times New Roman", serif;
 }
 
 :root {

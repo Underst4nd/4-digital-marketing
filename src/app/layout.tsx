@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Battambang, Inter, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import { AppearanceRuntime } from "@/components/appearance/AppearanceRuntime";
 import { GlobalArrowKeyNavigation } from "@/components/GlobalArrowKeyNavigation";
@@ -19,6 +19,13 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
+const battambang = Battambang({
+  subsets: ["khmer", "latin"],
+  weight: ["400", "700"],
+  variable: "--font-battambang",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Portfolio",
   description:
@@ -33,7 +40,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${playfair.variable}`}
+      className={`${inter.variable} ${playfair.variable} ${battambang.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen antialiased">
